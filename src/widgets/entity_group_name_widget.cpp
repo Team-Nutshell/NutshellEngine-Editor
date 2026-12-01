@@ -24,14 +24,26 @@ const std::string& EntityGroupNameWidget::getText() {
 }
 
 void EntityGroupNameWidget::onRemoveEntityGroupClicked() {
-	emit removeEntityGroupSignal();
+	emit removeEntityGroupSignal(m_text);
 }
 
 void EntityGroupNameWidget::onEditingFinished() {
 	std::string newValue = entityGroupNameLineEdit->text().toStdString();
 	entityGroupNameLineEdit->clearFocus();
-	if (m_text != newValue) {
+	if (m_text.empty()) {
+		if (m_text != newValue) {
+			setText(newValue);
+
+			emit addEntityGroupSignal(newValue);
+		}
+	}
+	else if (newValue.empty()) {
+		emit removeEntityGroupSignal(m_text);
+	}
+	else if ((m_text != newValue) && !newValue.empty()) {
+		std::string oldValue = m_text;
 		setText(newValue);
-		emit changeEntityGroupNameSignal(m_text);
+
+		emit changeEntityGroupNameSignal(oldValue, newValue);
 	}
 }

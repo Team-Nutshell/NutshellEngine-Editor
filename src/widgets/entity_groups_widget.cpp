@@ -1,7 +1,9 @@
 #include "entity_groups_widget.h"
 #include "main_window.h"
 #include "../common/save_title_changer.h"
-#include "../undo_commands/change_entities_entity_groups_command.h"
+#include "../undo_commands/add_entities_entity_group_command.h"
+#include "../undo_commands/remove_entities_entity_group_command.h"
+#include "../undo_commands/change_entities_entity_group_name_command.h"
 #include <QVBoxLayout>
 
 EntityGroupsWidget::EntityGroupsWidget(GlobalInfo& globalInfo) : m_globalInfo(globalInfo) {
@@ -12,7 +14,8 @@ EntityGroupsWidget::EntityGroupsWidget(GlobalInfo& globalInfo) : m_globalInfo(gl
 
 	connect(&globalInfo.signalEmitter, &SignalEmitter::selectEntitySignal, this, &EntityGroupsWidget::onEntitySelected);
 	connect(addEntityGroupButton, &QPushButton::clicked, this, &EntityGroupsWidget::onAddEntityGroupClicked);
-	connect(&globalInfo.signalEmitter, &SignalEmitter::changeEntityEntityGroups, this, &EntityGroupsWidget::updateWidget);
+	connect(&globalInfo.signalEmitter, &SignalEmitter::addEntityEntityGroup, this, &EntityGroupsWidget::updateWidget);
+	connect(&globalInfo.signalEmitter, &SignalEmitter::removeEntityEntityGroup, this, &EntityGroupsWidget::updateWidget);
 }
 
 void EntityGroupsWidget::updateWidget() {
@@ -30,29 +33,13 @@ void EntityGroupsWidget::updateWidget() {
 	}
 }
 
-void EntityGroupsWidget::updateEntityGroups() {
-	std::vector<EntityID> changedEntityIDs = { m_globalInfo.currentEntityID };
-	for (EntityID otherSelectedEntityID : m_globalInfo.otherSelectedEntityIDs) {
-		changedEntityIDs.push_back(otherSelectedEntityID);
-	}
-	std::vector<std::string> changedEntityGroupNames;
-	for (int i = 0; i < layout()->count() - 1; i++) {
-		std::string entityGroupName = static_cast<EntityGroupNameWidget*>(layout()->itemAt(i)->widget())->getText();
-		if (!entityGroupName.empty()) {
-			changedEntityGroupNames.push_back(entityGroupName);
-		}
-	}
-	m_globalInfo.actionUndoStack->push(new ChangeEntitiesEntityGroupsCommand(m_globalInfo, changedEntityIDs, changedEntityGroupNames));
-
-	emit m_globalInfo.signalEmitter.changeEntityEntityGroups(m_globalInfo.currentEntityID);
-}
-
 EntityGroupNameWidget* EntityGroupsWidget::addEntityGroupNameWidget() {
 	EntityGroupNameWidget* newEntityGroupNameWidget = new EntityGroupNameWidget(m_globalInfo);
 	static_cast<QVBoxLayout*>(layout())->insertWidget(layout()->count() - 1, newEntityGroupNameWidget);
 
 	connect(newEntityGroupNameWidget, &EntityGroupNameWidget::changeEntityGroupNameSignal, this, &EntityGroupsWidget::onEntityGroupNameChanged);
-	connect(newEntityGroupNameWidget, &EntityGroupNameWidget::removeEntityGroupSignal, this, &EntityGroupsWidget::onRemoveEntityGroupClicked);
+	connect(newEntityGroupNameWidget, &EntityGroupNameWidget::addEntityGroupSignal, this, &EntityGroupsWidget::onEntityGroupAdded);
+	connect(newEntityGroupNameWidget, &EntityGroupNameWidget::removeEntityGroupSignal, this, &EntityGroupsWidget::onEntityGroupRemoved);
 
 	return newEntityGroupNameWidget;
 }
@@ -61,25 +48,40 @@ void EntityGroupsWidget::onEntitySelected() {
 	updateWidget();
 }
 
-void EntityGroupsWidget::onEntityGroupNameChanged() {
-	updateEntityGroups();
+void EntityGroupsWidget::onEntityGroupNameChanged(const std::string& oldEntityGroupName, const std::string& newEntityGroupName) {
+	std::vector<EntityID> changedEntityIDs = { m_globalInfo.currentEntityID };
+	for (EntityID otherSelectedEntityID : m_globalInfo.otherSelectedEntityIDs) {
+		changedEntityIDs.push_back(otherSelectedEntityID);
+	}
+	m_globalInfo.actionUndoStack->push(new ChangeEntitiesEntityGroupNameCommand(m_globalInfo, changedEntityIDs, oldEntityGroupName, newEntityGroupName));
 
 	SaveTitleChanger::change(m_globalInfo.mainWindow);
+
+	updateWidget();
 }
 
-void EntityGroupsWidget::onRemoveEntityGroupClicked() {
-	for (int i = 0; i < layout()->count() - 1; i++) {
-		if (layout()->itemAt(i)->widget() == sender()) {
-			QLayoutItem* item = layout()->takeAt(i);
-			delete item->widget();
-			delete item;
-
-			break;
-		}
+void EntityGroupsWidget::onEntityGroupAdded(const std::string& entityGroup) {
+	std::vector<EntityID> changedEntityIDs = { m_globalInfo.currentEntityID };
+	for (EntityID otherSelectedEntityID : m_globalInfo.otherSelectedEntityIDs) {
+		changedEntityIDs.push_back(otherSelectedEntityID);
 	}
-	updateEntityGroups();
+	m_globalInfo.actionUndoStack->push(new AddEntitiesEntityGroupCommand(m_globalInfo, changedEntityIDs, entityGroup));
 
 	SaveTitleChanger::change(m_globalInfo.mainWindow);
+
+	updateWidget();
+}
+
+void EntityGroupsWidget::onEntityGroupRemoved(const std::string& entityGroup) {
+	std::vector<EntityID> changedEntityIDs = { m_globalInfo.currentEntityID };
+	for (EntityID otherSelectedEntityID : m_globalInfo.otherSelectedEntityIDs) {
+		changedEntityIDs.push_back(otherSelectedEntityID);
+	}
+	m_globalInfo.actionUndoStack->push(new RemoveEntitiesEntityGroupCommand(m_globalInfo, changedEntityIDs, entityGroup));
+
+	SaveTitleChanger::change(m_globalInfo.mainWindow);
+
+	updateWidget();
 }
 
 void EntityGroupsWidget::onAddEntityGroupClicked() {

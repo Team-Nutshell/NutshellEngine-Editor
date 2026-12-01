@@ -12,14 +12,14 @@ public:
 
 private:
 	void updateWidget();
-	void updateEntityGroups();
 
 	EntityGroupNameWidget* addEntityGroupNameWidget();
 
 private slots:
 	void onEntitySelected();
-	void onEntityGroupNameChanged();
-	void onRemoveEntityGroupClicked();
+	void onEntityGroupNameChanged(const std::string& oldEntityGroupName, const std::string& newEntityGroupName);
+	void onEntityGroupAdded(const std::string& entityGroup);
+	void onEntityGroupRemoved(const std::string& entityGroup);
 	void onAddEntityGroupClicked();
 
 private:

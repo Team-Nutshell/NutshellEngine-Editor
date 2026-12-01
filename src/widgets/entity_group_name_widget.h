@@ -14,8 +14,9 @@ public:
 	const std::string& getText();
 
 signals:
-	void changeEntityGroupNameSignal(const std::string&);
-	void removeEntityGroupSignal();
+	void changeEntityGroupNameSignal(const std::string&, const std::string&);
+	void addEntityGroupSignal(const std::string&);
+	void removeEntityGroupSignal(const std::string&);
 
 private slots:
 	void onEditingFinished();

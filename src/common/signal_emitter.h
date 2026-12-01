@@ -21,7 +21,9 @@ signals:
 	void selectEntitySignal();
 	void changeEntityNameSignal(EntityID, const std::string&);
 	void changeEntityPersistenceSignal(EntityID, bool);
-	void changeEntityEntityGroups(EntityID);
+	void addEntityEntityGroup(EntityID, const std::string&);
+	void removeEntityEntityGroup(EntityID, const std::string&);
+	void changeEntityGroupName(EntityID, const std::string&, const std::string&);
 	void changeEntityTransformSignal(EntityID, const Transform&);
 	void addEntityCameraSignal(EntityID);
 	void removeEntityCameraSignal(EntityID);
