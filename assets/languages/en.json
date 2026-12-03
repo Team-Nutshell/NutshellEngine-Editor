@@ -166,6 +166,7 @@
 	"component_collidable_base": "Base",
 	"component_collidable_tip": "Tip",
 	"component_collidable_from_renderable": "From Renderable",
+	"component_collidable_excluded_entity_groups": "Excluded Entity Groups",
 	"component_sound_listener": "SoundListener",
 	"component_sound_listener_forward": "Forward",
 	"component_sound_listener_up": "Up",

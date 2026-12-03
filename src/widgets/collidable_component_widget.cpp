@@ -33,6 +33,9 @@ CollidableComponentWidget::CollidableComponentWidget(GlobalInfo& globalInfo) : m
 	layout()->addWidget(tipWidget);
 	fromRenderableWidget = new QPushButton(QString::fromStdString(m_globalInfo.localization.getString("component_collidable_from_renderable")));
 	layout()->addWidget(fromRenderableWidget);
+	excludedEntityGroupsWidget = new ExcludedEntityGroupsWidget(m_globalInfo);
+	collapsableExcludedEntityGroupsWidget = new CollapsableWidget(m_globalInfo.localization.getString("component_collidable_excluded_entity_groups"), excludedEntityGroupsWidget);
+	layout()->addWidget(collapsableExcludedEntityGroupsWidget);
 	layout()->addWidget(new SeparatorLine());
 
 	connect(typeWidget, &ComboBoxWidget::elementSelected, this, &CollidableComponentWidget::onElementChanged);
@@ -43,6 +46,9 @@ CollidableComponentWidget::CollidableComponentWidget(GlobalInfo& globalInfo) : m
 	connect(baseWidget, &Vector3Widget::valueChanged, this, &CollidableComponentWidget::onVec3Changed);
 	connect(tipWidget, &Vector3Widget::valueChanged, this, &CollidableComponentWidget::onVec3Changed);
 	connect(fromRenderableWidget, &QPushButton::clicked, this, &CollidableComponentWidget::onFromRenderableButtonClicked);
+	connect(excludedEntityGroupsWidget, &ExcludedEntityGroupsWidget::excludedEntityGroupNameChanged, this, &CollidableComponentWidget::onExcludedEntityGroupNameChanged);
+	connect(excludedEntityGroupsWidget, &ExcludedEntityGroupsWidget::excludedEntityGroupAdded, this, &CollidableComponentWidget::onExcludedEntityGroupAdded);
+	connect(excludedEntityGroupsWidget, &ExcludedEntityGroupsWidget::excludedEntityGroupRemoved, this, &CollidableComponentWidget::onExcludedEntityGroupRemoved);
 	connect(&globalInfo.signalEmitter, &SignalEmitter::createEntitySignal, this, &CollidableComponentWidget::onEntityCreated);
 	connect(&globalInfo.signalEmitter, &SignalEmitter::selectEntitySignal, this, &CollidableComponentWidget::onEntitySelected);
 	connect(&globalInfo.signalEmitter, &SignalEmitter::addEntityCollidableSignal, this, &CollidableComponentWidget::onEntityCollidableAdded);
@@ -98,6 +104,8 @@ void CollidableComponentWidget::updateWidgets(const Collidable& collidable) {
 		tipWidget->hide();
 	}
 	updateFromRenderableWidget();
+	collapsableExcludedEntityGroupsWidget->setText(m_globalInfo.localization.getString("component_collidable_excluded_entity_groups") + " (" + std::to_string(collidable.excludedEntityGroups.size()) + ")");
+	excludedEntityGroupsWidget->updateWidget();
 }
 
 void CollidableComponentWidget::updateComponents(const std::vector<EntityID>& entityIDs, std::vector<Collidable>& collidables) {
@@ -369,6 +377,92 @@ void CollidableComponentWidget::onFromRenderableButtonClicked() {
 				updateWidgets(newCollidable);
 			}
 		}
+	}
+
+	updateComponents(entityIDs, newCollidables);
+}
+
+void CollidableComponentWidget::onExcludedEntityGroupNameChanged(const std::string& oldEntityGroupName, const std::string& newEntityGroupName) {
+	std::vector<EntityID> entityIDs;
+	std::vector<Collidable> newCollidables;
+
+	std::set<EntityID> selectedEntityIDs = m_globalInfo.otherSelectedEntityIDs;
+	selectedEntityIDs.insert(m_globalInfo.currentEntityID);
+	for (EntityID selectedEntityID : selectedEntityIDs) {
+		if (m_globalInfo.entities[selectedEntityID].collidable) {
+			Collidable newCollidable = m_globalInfo.entities[selectedEntityID].collidable.value();
+			std::vector<std::string>::iterator it = std::find(newCollidable.excludedEntityGroups.begin(), newCollidable.excludedEntityGroups.end(), oldEntityGroupName);
+			if (it != newCollidable.excludedEntityGroups.end()) {
+				*it = newEntityGroupName;
+
+				entityIDs.push_back(selectedEntityID);
+				newCollidables.push_back(newCollidable);
+			}
+		}
+	}
+
+	updateComponents(entityIDs, newCollidables);
+}
+
+void CollidableComponentWidget::onExcludedEntityGroupAdded(const std::string& entityGroup) {
+	std::vector<EntityID> entityIDs;
+	std::vector<Collidable> newCollidables;
+
+	size_t currentExcludedEntityGroupsCount = 0;
+
+	std::set<EntityID> selectedEntityIDs = m_globalInfo.otherSelectedEntityIDs;
+	selectedEntityIDs.insert(m_globalInfo.currentEntityID);
+	for (EntityID selectedEntityID : selectedEntityIDs) {
+		if (m_globalInfo.entities[selectedEntityID].collidable) {
+			Collidable newCollidable = m_globalInfo.entities[selectedEntityID].collidable.value();
+			std::vector<std::string>::iterator it = std::find(newCollidable.excludedEntityGroups.begin(), newCollidable.excludedEntityGroups.end(), entityGroup);
+			if (it == newCollidable.excludedEntityGroups.end()) {
+				newCollidable.excludedEntityGroups.push_back(entityGroup);
+
+				entityIDs.push_back(selectedEntityID);
+				newCollidables.push_back(newCollidable);
+			}
+
+			if (selectedEntityID == m_globalInfo.currentEntityID) {
+				currentExcludedEntityGroupsCount = newCollidable.excludedEntityGroups.size();
+			}
+		}
+	}
+
+	if (m_globalInfo.entities[m_globalInfo.currentEntityID].collidable) {
+		collapsableExcludedEntityGroupsWidget->setText(m_globalInfo.localization.getString("component_collidable_excluded_entity_groups") + " (" + std::to_string(currentExcludedEntityGroupsCount) + ")");
+	}
+
+	updateComponents(entityIDs, newCollidables);
+}
+
+void CollidableComponentWidget::onExcludedEntityGroupRemoved(const std::string& entityGroup) {
+	std::vector<EntityID> entityIDs;
+	std::vector<Collidable> newCollidables;
+
+	size_t currentExcludedEntityGroupsCount = 0;
+
+	std::set<EntityID> selectedEntityIDs = m_globalInfo.otherSelectedEntityIDs;
+	selectedEntityIDs.insert(m_globalInfo.currentEntityID);
+	for (EntityID selectedEntityID : selectedEntityIDs) {
+		if (m_globalInfo.entities[selectedEntityID].collidable) {
+			Collidable newCollidable = m_globalInfo.entities[selectedEntityID].collidable.value();
+			std::vector<std::string>::iterator it = std::find(newCollidable.excludedEntityGroups.begin(), newCollidable.excludedEntityGroups.end(), entityGroup);
+			if (it != newCollidable.excludedEntityGroups.end()) {
+				newCollidable.excludedEntityGroups.erase(it);
+
+				entityIDs.push_back(selectedEntityID);
+				newCollidables.push_back(newCollidable);
+			}
+
+			if (selectedEntityID == m_globalInfo.currentEntityID) {
+				currentExcludedEntityGroupsCount = newCollidable.excludedEntityGroups.size();
+			}
+		}
+	}
+
+	if (m_globalInfo.entities[m_globalInfo.currentEntityID].collidable) {
+		collapsableExcludedEntityGroupsWidget->setText(m_globalInfo.localization.getString("component_collidable_excluded_entity_groups") + " (" + std::to_string(currentExcludedEntityGroupsCount) + ")");
 	}
 
 	updateComponents(entityIDs, newCollidables);

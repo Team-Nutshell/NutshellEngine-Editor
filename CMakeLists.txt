@@ -150,6 +150,7 @@ set(WIDGET_SOURCES
 	src/widgets/entity_list_item.cpp
 	src/widgets/entity_list_menu.cpp
 	src/widgets/entity_panel.cpp
+	src/widgets/excluded_entity_groups_widget.cpp
 	src/widgets/file_menu.cpp
 	src/widgets/file_push_button.cpp
 	src/widgets/file_selector_widget.cpp
@@ -244,6 +245,7 @@ set(WIDGET_HEADERS
 	src/widgets/entity_list_item.h
 	src/widgets/entity_list_menu.h
 	src/widgets/entity_panel.h
+	src/widgets/excluded_entity_groups_widget.h
 	src/widgets/file_menu.h
 	src/widgets/file_push_button.h
 	src/widgets/file_selector_widget.h

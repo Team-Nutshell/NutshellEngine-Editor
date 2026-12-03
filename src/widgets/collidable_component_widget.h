@@ -3,6 +3,8 @@
 #include "combo_box_widget.h"
 #include "vector3_widget.h"
 #include "scalar_widget.h"
+#include "collapsable_widget.h"
+#include "excluded_entity_groups_widget.h"
 #include <QWidget>
 #include <QPushButton>
 
@@ -30,6 +32,9 @@ private slots:
 	void onVec3Changed(const nml::vec3& value);
 	void onScalarChanged(float value);
 	void onFromRenderableButtonClicked();
+	void onExcludedEntityGroupNameChanged(const std::string& oldEntityGroupName, const std::string& newEntityGroupName);
+	void onExcludedEntityGroupAdded(const std::string& entityGroup);
+	void onExcludedEntityGroupRemoved(const std::string& entityGroup);
 	void onEntityRenderableAdded(EntityID entityID);
 	void onEntityRenderableRemoved(EntityID entityID);
 	void onEntityRenderableChanged(EntityID entityID);
@@ -46,4 +51,6 @@ public:
 	Vector3Widget* baseWidget;
 	Vector3Widget* tipWidget;
 	QPushButton* fromRenderableWidget;
+	ExcludedEntityGroupsWidget* excludedEntityGroupsWidget;
+	CollapsableWidget* collapsableExcludedEntityGroupsWidget;
 };

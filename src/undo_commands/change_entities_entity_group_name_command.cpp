@@ -17,9 +17,6 @@ void ChangeEntitiesEntityGroupNameCommand::undo() {
 		std::vector<std::string>::iterator it = std::find(m_globalInfo.entities[m_entityIDs[i]].entityGroups.begin(), m_globalInfo.entities[m_entityIDs[i]].entityGroups.end(), m_newEntityGroupName);
 		if (it != m_globalInfo.entities[m_entityIDs[i]].entityGroups.end()) {
 			*it = m_oldEntityGroupName;
-
-			it = std::find(it, m_globalInfo.entities[m_entityIDs[i]].entityGroups.end(), m_newEntityGroupName);
-
 			emit m_globalInfo.signalEmitter.changeEntityGroupName(m_entityIDs[i], m_newEntityGroupName, m_oldEntityGroupName);
 		}
 	}
@@ -30,9 +27,6 @@ void ChangeEntitiesEntityGroupNameCommand::redo() {
 		std::vector<std::string>::iterator it = std::find(m_globalInfo.entities[m_entityIDs[i]].entityGroups.begin(), m_globalInfo.entities[m_entityIDs[i]].entityGroups.end(), m_oldEntityGroupName);
 		if (it != m_globalInfo.entities[m_entityIDs[i]].entityGroups.end()) {
 			*it = m_newEntityGroupName;
-
-			it = std::find(it, m_globalInfo.entities[m_entityIDs[i]].entityGroups.end(), m_oldEntityGroupName);
-
 			emit m_globalInfo.signalEmitter.changeEntityGroupName(m_entityIDs[i], m_oldEntityGroupName, m_newEntityGroupName);
 		}
 	}

@@ -13,6 +13,7 @@ struct Collidable : public Component {
 	nml::vec3 rotation = nml::vec3(0.0f, 0.0f, 0.0f);
 	nml::vec3 base = nml::vec3(0.0f, 0.0f, 0.0f);
 	nml::vec3 tip = nml::vec3(0.0f, 0.5f, 0.0f);
+	std::vector<std::string> excludedEntityGroups;
 
 	nlohmann::json toJson() const {
 		nlohmann::json j;
@@ -30,6 +31,9 @@ struct Collidable : public Component {
 		if (type == "Capsule") {
 			j["base"] = { base.x, base.y, base.z };
 			j["tip"] = { tip.x, tip.y, tip.z };
+		}
+		if (!excludedEntityGroups.empty()) {
+			j["excludedEntityGroups"] = excludedEntityGroups;
 		}
 
 		return j;
@@ -67,6 +71,9 @@ struct Collidable : public Component {
 			collidable.tip.x = j["tip"][0];
 			collidable.tip.y = j["tip"][1];
 			collidable.tip.z = j["tip"][2];
+		}
+		if (j.contains("excludedEntityGroups")) {
+			collidable.excludedEntityGroups = j["excludedEntityGroups"];
 		}
 
 		return collidable;
