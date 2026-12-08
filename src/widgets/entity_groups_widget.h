@@ -12,6 +12,7 @@ public:
 
 private:
 	void updateWidget();
+	void updateMainWindow();
 
 	EntityGroupNameWidget* addEntityGroupNameWidget();
 

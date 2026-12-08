@@ -16,6 +16,8 @@ EntityGroupsWidget::EntityGroupsWidget(GlobalInfo& globalInfo) : m_globalInfo(gl
 	connect(addEntityGroupButton, &QPushButton::clicked, this, &EntityGroupsWidget::onAddEntityGroupClicked);
 	connect(&globalInfo.signalEmitter, &SignalEmitter::addEntityEntityGroup, this, &EntityGroupsWidget::updateWidget);
 	connect(&globalInfo.signalEmitter, &SignalEmitter::removeEntityEntityGroup, this, &EntityGroupsWidget::updateWidget);
+	connect(&globalInfo.signalEmitter, &SignalEmitter::addEntityEntityGroup, this, &EntityGroupsWidget::updateMainWindow);
+	connect(&globalInfo.signalEmitter, &SignalEmitter::removeEntityEntityGroup, this, &EntityGroupsWidget::updateMainWindow);
 }
 
 void EntityGroupsWidget::updateWidget() {
@@ -31,6 +33,10 @@ void EntityGroupsWidget::updateWidget() {
 			newEntityGroupNameWidget->setText(entityGroupName);
 		}
 	}
+}
+
+void EntityGroupsWidget::updateMainWindow() {
+	SaveTitleChanger::change(m_globalInfo.mainWindow);
 }
 
 EntityGroupNameWidget* EntityGroupsWidget::addEntityGroupNameWidget() {
