@@ -148,7 +148,7 @@
 	"component_rigidbody": "Rigidbody",
 	"component_rigidbody_is_static": "Is Static",
 	"component_rigidbody_is_affected_by_constants": "Is Affected By Constants",
-	"component_rigidbody_lock_rotation": "Lock Rotation",
+	"component_rigidbody_is_rotation_locked": "Is Rotation Locked",
 	"component_rigidbody_mass": "Mass",
 	"component_rigidbody_inertia": "Inertia",
 	"component_rigidbody_restitution": "Restitution",

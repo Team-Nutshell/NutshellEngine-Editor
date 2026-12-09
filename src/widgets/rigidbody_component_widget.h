@@ -27,7 +27,7 @@ private:
 public:
 	BooleanWidget* isStaticWidget;
 	BooleanWidget* isAffectedByConstantsWidget;
-	BooleanWidget* lockRotationWidget;
+	BooleanWidget* isRotationLockedWidget;
 	ScalarWidget* massWidget;
 	ScalarWidget* inertiaWidget;
 	ScalarWidget* restitutionWidget;

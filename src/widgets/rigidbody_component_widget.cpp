@@ -16,8 +16,8 @@ RigidbodyComponentWidget::RigidbodyComponentWidget(GlobalInfo& globalInfo) : m_g
 	layout()->addWidget(isStaticWidget);
 	isAffectedByConstantsWidget = new BooleanWidget(m_globalInfo, m_globalInfo.localization.getString("component_rigidbody_is_affected_by_constants"));
 	layout()->addWidget(isAffectedByConstantsWidget);
-	lockRotationWidget = new BooleanWidget(m_globalInfo, m_globalInfo.localization.getString("component_rigidbody_lock_rotation"));
-	layout()->addWidget(lockRotationWidget);
+	isRotationLockedWidget = new BooleanWidget(m_globalInfo, m_globalInfo.localization.getString("component_rigidbody_is_rotation_locked"));
+	layout()->addWidget(isRotationLockedWidget);
 	massWidget = new ScalarWidget(m_globalInfo, m_globalInfo.localization.getString("component_rigidbody_mass"));
 	layout()->addWidget(massWidget);
 	inertiaWidget = new ScalarWidget(m_globalInfo, m_globalInfo.localization.getString("component_rigidbody_inertia"));
@@ -32,7 +32,7 @@ RigidbodyComponentWidget::RigidbodyComponentWidget(GlobalInfo& globalInfo) : m_g
 
 	connect(isStaticWidget, &BooleanWidget::stateChanged, this, &RigidbodyComponentWidget::onBooleanChanged);
 	connect(isAffectedByConstantsWidget, &BooleanWidget::stateChanged, this, &RigidbodyComponentWidget::onBooleanChanged);
-	connect(lockRotationWidget, &BooleanWidget::stateChanged, this, &RigidbodyComponentWidget::onBooleanChanged);
+	connect(isRotationLockedWidget, &BooleanWidget::stateChanged, this, &RigidbodyComponentWidget::onBooleanChanged);
 	connect(massWidget, &ScalarWidget::valueChanged, this, &RigidbodyComponentWidget::onScalarChanged);
 	connect(inertiaWidget, &ScalarWidget::valueChanged, this, &RigidbodyComponentWidget::onScalarChanged);
 	connect(restitutionWidget, &ScalarWidget::valueChanged, this, &RigidbodyComponentWidget::onScalarChanged);
@@ -47,7 +47,7 @@ RigidbodyComponentWidget::RigidbodyComponentWidget(GlobalInfo& globalInfo) : m_g
 void RigidbodyComponentWidget::updateWidgets(const Rigidbody& rigidbody) {
 	isStaticWidget->setValue(rigidbody.isStatic);
 	isAffectedByConstantsWidget->setValue(rigidbody.isAffectedByConstants);
-	lockRotationWidget->setValue(rigidbody.lockRotation);
+	isRotationLockedWidget->setValue(rigidbody.isRotationLocked);
 	massWidget->setValue(rigidbody.mass);
 	inertiaWidget->setValue(rigidbody.inertia);
 	restitutionWidget->setValue(rigidbody.restitution);
@@ -121,8 +121,8 @@ void RigidbodyComponentWidget::onBooleanChanged(bool boolean) {
 			else if (senderWidget == isAffectedByConstantsWidget) {
 				newRigidbody.isAffectedByConstants = boolean;
 			}
-			else if (senderWidget == lockRotationWidget) {
-				newRigidbody.lockRotation = boolean;
+			else if (senderWidget == isRotationLockedWidget) {
+				newRigidbody.isRotationLocked = boolean;
 			}
 
 			entityIDs.push_back(selectedEntityID);

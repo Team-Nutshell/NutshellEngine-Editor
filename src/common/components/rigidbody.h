@@ -6,7 +6,7 @@ struct Rigidbody : public Component {
 
 	bool isStatic = false;
 	bool isAffectedByConstants = true;
-	bool lockRotation = false;
+	bool isRotationLocked = false;
 	float mass = 1.0f;
 	float inertia = 1.0f;
 	float restitution = 0.0f;
@@ -17,7 +17,7 @@ struct Rigidbody : public Component {
 		nlohmann::json j;
 		j["isStatic"] = isStatic;
 		j["isAffectedByConstants"] = isAffectedByConstants;
-		j["lockRotation"] = lockRotation;
+		j["isRotationLocked"] = isRotationLocked;
 		j["mass"] = mass;
 		j["inertia"] = inertia;
 		j["restitution"] = restitution;
@@ -35,8 +35,8 @@ struct Rigidbody : public Component {
 		if (j.contains("isAffectedByConstants")) {
 			rigidbody.isAffectedByConstants = j["isAffectedByConstants"];
 		}
-		if (j.contains("lockRotation")) {
-			rigidbody.lockRotation = j["lockRotation"];
+		if (j.contains("isRotationLocked")) {
+			rigidbody.isRotationLocked = j["isRotationLocked"];
 		}
 		if (j.contains("mass")) {
 			rigidbody.mass = j["mass"];
