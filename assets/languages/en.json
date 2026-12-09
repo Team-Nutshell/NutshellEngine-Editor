@@ -154,6 +154,7 @@
 	"component_rigidbody_restitution": "Restitution",
 	"component_rigidbody_static_friction": "Static Friction",
 	"component_rigidbody_dynamic_friction": "Dynamic Friction",
+	"component_rigidbody_interpolates_render": "Interpolates Render",
 	"component_collidable": "Collidable",
 	"component_collidable_type": "Type",
 	"component_collidable_type_box": "Box",

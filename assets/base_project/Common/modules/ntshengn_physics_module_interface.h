@@ -3,6 +3,7 @@
 #include "../resources/ntshengn_resources_physics.h"
 #include <vector>
 #include <utility>
+#include <unordered_map>
 
 namespace NtshEngn {
 
@@ -24,6 +25,14 @@ namespace NtshEngn {
 		virtual void setConstantForces(const Math::vec3& constantForces) = 0;
 		// Returns the constant forces
 		virtual Math::vec3 getConstantForces() = 0;
+
+		// Returns the entities render states
+		virtual const std::unordered_map<Entity, PhysicsRenderState>& getRenderStates() = 0;
+
+		// Sets the number of physics updates per second
+		virtual void setPhysicsUpdatesPerSecond(uint32_t physicsUpdatesPerSecond) = 0;
+		// Returns the number of physics updates per second
+		virtual uint32_t getPhysicsUpdatesPerSecond() = 0;
 	};
 
 }

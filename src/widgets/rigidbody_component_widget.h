@@ -33,4 +33,5 @@ public:
 	ScalarWidget* restitutionWidget;
 	ScalarWidget* staticFrictionWidget;
 	ScalarWidget* dynamicFrictionWidget;
+	BooleanWidget* interpolatesRenderWidget;
 };

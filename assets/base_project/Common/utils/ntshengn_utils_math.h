@@ -558,6 +558,9 @@ namespace NtshEngn {
 
 			return (vec / l);
 		}
+		inline vec2 lerp(const vec2& a, const vec2& b, const float interpolationValue) {
+			return a + interpolationValue * (b - a);
+		}
 		inline float dot(const vec2& a, const vec2& b) {
 			return ((a.x * b.x) + (a.y * b.y));
 		}
@@ -584,6 +587,9 @@ namespace NtshEngn {
 			const float l = vec.length();
 
 			return (vec / l);
+		}
+		inline vec3 lerp(const vec3& a, const vec3& b, const float interpolationValue) {
+			return a + interpolationValue * (b - a);
 		}
 		inline float dot(const vec3& a, const vec3& b) {
 			return ((a.x * b.x) + (a.y * b.y) + (a.z * b.z));
@@ -667,6 +673,9 @@ namespace NtshEngn {
 			const float l = vec.length();
 
 			return (vec / l);
+		}
+		inline vec4 lerp(const vec4& a, const vec4& b, const float interpolationValue) {
+			return a + interpolationValue * (b - a);
 		}
 		inline float dot(const vec4& a, const vec4& b) {
 			return ((a.x * b.x) + (a.y * b.y) + (a.z * b.z) + (a.w * b.w));

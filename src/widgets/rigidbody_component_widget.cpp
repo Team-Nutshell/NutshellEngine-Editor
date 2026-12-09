@@ -28,6 +28,8 @@ RigidbodyComponentWidget::RigidbodyComponentWidget(GlobalInfo& globalInfo) : m_g
 	layout()->addWidget(staticFrictionWidget);
 	dynamicFrictionWidget = new ScalarWidget(m_globalInfo, m_globalInfo.localization.getString("component_rigidbody_dynamic_friction"));
 	layout()->addWidget(dynamicFrictionWidget);
+	interpolatesRenderWidget = new BooleanWidget(m_globalInfo, m_globalInfo.localization.getString("component_rigidbody_interpolates_render"));
+	layout()->addWidget(interpolatesRenderWidget);
 	layout()->addWidget(new SeparatorLine());
 
 	connect(isStaticWidget, &BooleanWidget::stateChanged, this, &RigidbodyComponentWidget::onBooleanChanged);
@@ -38,6 +40,7 @@ RigidbodyComponentWidget::RigidbodyComponentWidget(GlobalInfo& globalInfo) : m_g
 	connect(restitutionWidget, &ScalarWidget::valueChanged, this, &RigidbodyComponentWidget::onScalarChanged);
 	connect(staticFrictionWidget, &ScalarWidget::valueChanged, this, &RigidbodyComponentWidget::onScalarChanged);
 	connect(dynamicFrictionWidget, &ScalarWidget::valueChanged, this, &RigidbodyComponentWidget::onScalarChanged);
+	connect(interpolatesRenderWidget, &BooleanWidget::stateChanged, this, &RigidbodyComponentWidget::onBooleanChanged);
 	connect(&globalInfo.signalEmitter, &SignalEmitter::selectEntitySignal, this, &RigidbodyComponentWidget::onEntitySelected);
 	connect(&globalInfo.signalEmitter, &SignalEmitter::addEntityRigidbodySignal, this, &RigidbodyComponentWidget::onEntityRigidbodyAdded);
 	connect(&globalInfo.signalEmitter, &SignalEmitter::removeEntityRigidbodySignal, this, &RigidbodyComponentWidget::onEntityRigidbodyRemoved);
@@ -53,6 +56,7 @@ void RigidbodyComponentWidget::updateWidgets(const Rigidbody& rigidbody) {
 	restitutionWidget->setValue(rigidbody.restitution);
 	staticFrictionWidget->setValue(rigidbody.staticFriction);
 	dynamicFrictionWidget->setValue(rigidbody.dynamicFriction);
+	interpolatesRenderWidget->setValue(rigidbody.interpolatesRender);
 }
 
 void RigidbodyComponentWidget::updateComponents(const std::vector<EntityID>& entityIDs, std::vector<Rigidbody>& rigidbodies) {
@@ -123,6 +127,9 @@ void RigidbodyComponentWidget::onBooleanChanged(bool boolean) {
 			}
 			else if (senderWidget == isRotationLockedWidget) {
 				newRigidbody.isRotationLocked = boolean;
+			}
+			else if (senderWidget == interpolatesRenderWidget) {
+				newRigidbody.interpolatesRender = boolean;
 			}
 
 			entityIDs.push_back(selectedEntityID);

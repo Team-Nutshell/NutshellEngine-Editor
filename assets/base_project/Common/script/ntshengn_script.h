@@ -9,10 +9,11 @@
 #include "../asset_manager/ntshengn_asset_manager_interface.h"
 #include "../job_system/ntshengn_job_system_interface.h"
 #include "../profiler/ntshengn_profiler_interface.h"
-#include "../frame_limiter/ntshengn_frame_limiter_interface.h"
+#include "../frame_manager/ntshengn_frame_manager_interface.h"
 #include "../networking/ntshengn_networking_interface.h"
 #include "../scene_manager/ntshengn_scene_manager_interface.h"
 #include "../script/ntshengn_script_manager_interface.h"
+#include <optional>
 
 namespace NtshEngn {
 	
@@ -23,6 +24,30 @@ namespace NtshEngn {
 		virtual void destroy() = 0;
 
 	protected:
+		// Module Parameters
+		template <typename T>
+		void setParameter(ModuleInterface* module, const std::string& parameterName, T value) {
+			if (!module) {
+				return;
+			}
+
+			module->setParameter(parameterName, &value);
+		}
+
+		template <typename T>
+		std::optional<T> getParameter(ModuleInterface* module, const std::string& parameterName) {
+			if (!module) {
+				return std::nullopt;
+			}
+
+			void* parameter = module->getParameter(parameterName);
+			if (parameter) {
+				return *static_cast<T*>(module->getParameter(parameterName));
+			}
+
+			return std::nullopt;
+		}
+
 		// Command Line
 		const std::unordered_map<std::string, std::vector<std::string>>& getCommandLine() {
 			return commandLine->get();
@@ -868,6 +893,30 @@ namespace NtshEngn {
 			return physicsModule->getConstantForces();
 		}
 
+		std::unordered_map<Entity, PhysicsRenderState> getPhysicsRenderStates() {
+			if (!physicsModule) {
+				return std::unordered_map<Entity, PhysicsRenderState>();
+			}
+
+			return physicsModule->getRenderStates();
+		}
+
+		void setPhysicsUpdatesPerSecond(uint32_t physicsUpdatesPerSecond) {
+			if (!physicsModule) {
+				return;
+			}
+
+			physicsModule->setPhysicsUpdatesPerSecond(physicsUpdatesPerSecond);
+		}
+
+		uint32_t getPhysicsUpdatesPerSecond() {
+			if (!physicsModule) {
+				return 0;
+			}
+
+			return physicsModule->getPhysicsUpdatesPerSecond();
+		}
+
 		// Audio
 		SoundSourceID playSound(SoundID soundID, float gain = 1.0f, float pitch = 1.0f, bool looping = false, float startTime = 0.0f) {
 			if (!audioModule) {
@@ -1219,13 +1268,17 @@ namespace NtshEngn {
 			return platformModule->isOverlayVisible();
 		}
 
-		// Frame Limiter
+		// Frame Manager
 		void setMaxFPS(uint32_t maxFPS) {
-			frameLimiter->setMaxFPS(maxFPS);
+			frameManager->setMaxFPS(maxFPS);
 		}
 
 		uint32_t getMaxFPS() {
-			return frameLimiter->getMaxFPS();
+			return frameManager->getMaxFPS();
+		}
+
+		uint32_t getFPS() {
+			return frameManager->getFPS();
 		}
 
 		// Multithreading
@@ -1306,7 +1359,7 @@ namespace NtshEngn {
 		void setCommandLine(CommandLineInterface* passCommandLine) { commandLine = passCommandLine; }
 		void setECS(ECSInterface* passECS) { ecs = passECS; }
 		void setAssetManager(AssetManagerInterface* passAssetManager) { assetManager = passAssetManager; }
-		void setFrameLimiter(FrameLimiterInterface* passFrameLimiter) { frameLimiter = passFrameLimiter; }
+		void setFrameManager(FrameManagerInterface* passFrameManager) { frameManager = passFrameManager; }
 		void setJobSystem(JobSystemInterface* passJobSystem) { jobSystem = passJobSystem; }
 		void setProfiler(ProfilerInterface* passProfiler) { profiler = passProfiler; }
 		void setNetworking(NetworkingInterface* passNetworking) { networking = passNetworking; }
@@ -1329,7 +1382,7 @@ namespace NtshEngn {
 
 		AssetManagerInterface* assetManager = nullptr;
 
-		FrameLimiterInterface* frameLimiter = nullptr;
+		FrameManagerInterface* frameManager = nullptr;
 
 		JobSystemInterface* jobSystem = nullptr;
 

@@ -4,6 +4,7 @@
 #include "../job_system/ntshengn_job_system_interface.h"
 #include "../command_line/ntshengn_command_line_interface.h"
 #include "../profiler/ntshengn_profiler_interface.h"
+#include "../frame_manager/ntshengn_frame_manager_interface.h"
 #include <string>
 
 namespace NtshEngn {
@@ -67,6 +68,10 @@ namespace NtshEngn {
 			profiler = passProfiler;
 		}
 
+		void setFrameManager(FrameManagerInterface* passFrameManager) {
+			frameManager = passFrameManager;
+		}
+
 	protected:
 		GraphicsModuleInterface* graphicsModule = nullptr;
 		PhysicsModuleInterface* physicsModule = nullptr;
@@ -78,6 +83,7 @@ namespace NtshEngn {
 		JobSystemInterface* jobSystem = nullptr;
 		CommandLineInterface* commandLine = nullptr;
 		ProfilerInterface* profiler = nullptr;
+		FrameManagerInterface* frameManager = nullptr;
 
 	private:
 		ModuleType m_type = ModuleType::Unknown;

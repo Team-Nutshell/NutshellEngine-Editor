@@ -12,6 +12,7 @@ struct Rigidbody : public Component {
 	float restitution = 0.0f;
 	float staticFriction = 0.0f;
 	float dynamicFriction = 0.0f;
+	bool interpolatesRender = true;
 
 	nlohmann::json toJson() const {
 		nlohmann::json j;
@@ -23,6 +24,7 @@ struct Rigidbody : public Component {
 		j["restitution"] = restitution;
 		j["staticFriction"] = staticFriction;
 		j["dynamicFriction"] = dynamicFriction;
+		j["interpolatesRender"] = interpolatesRender;
 
 		return j;
 	}
@@ -52,6 +54,9 @@ struct Rigidbody : public Component {
 		}
 		if (j.contains("dynamicFriction")) {
 			rigidbody.dynamicFriction = j["dynamicFriction"];
+		}
+		if (j.contains("interpolatesRender")) {
+			rigidbody.interpolatesRender = j["interpolatesRender"];
 		}
 
 		return rigidbody;

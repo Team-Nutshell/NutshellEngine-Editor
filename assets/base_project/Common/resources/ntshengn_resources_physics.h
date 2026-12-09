@@ -6,6 +6,7 @@
 
 namespace NtshEngn {
 
+	// Collider Shapes
 	struct ColliderBox {
 		Math::vec3 center;
 		Math::vec3 halfExtent;
@@ -25,6 +26,7 @@ namespace NtshEngn {
 
 	typedef std::variant<ColliderBox, ColliderSphere, ColliderCapsule> ColliderShape;
 
+	// Intersection
 	struct IntersectionInformation {
 		bool hasIntersected = false;
 		Math::vec3 normal;
@@ -37,6 +39,12 @@ namespace NtshEngn {
 		bool hasIntersected = false;
 		Math::vec3 normal;
 		float distance = 0.0f;
+	};
+
+	// Render State
+	struct PhysicsRenderState {
+		Math::vec3 position;
+		Math::quat rotation;
 	};
 
 }
