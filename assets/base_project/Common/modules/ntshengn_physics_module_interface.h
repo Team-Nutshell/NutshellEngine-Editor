@@ -27,7 +27,7 @@ namespace NtshEngn {
 		virtual Math::vec3 getConstantForces() = 0;
 
 		// Returns the entities render states
-		virtual const std::unordered_map<Entity, PhysicsRenderState>& getRenderStates() = 0;
+		virtual std::unordered_map<Entity, PhysicsRenderState> getRenderStates() = 0;
 
 		// Sets the number of physics updates per second
 		virtual void setPhysicsUpdatesPerSecond(uint32_t physicsUpdatesPerSecond) = 0;
