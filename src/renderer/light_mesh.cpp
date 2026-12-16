@@ -106,7 +106,7 @@ void LightMesh::update(GlobalInfo& globalInfo, EntityID entityID) {
 		}
 		uint32_t innerCircleLastIndex = static_cast<uint32_t>(modelPrimitive.mesh.vertices.size()) - 1;
 		modelPrimitive.mesh.indices.push_back(innerCircleLastIndex);
-		modelPrimitive.mesh.indices.push_back(2);
+		modelPrimitive.mesh.indices.push_back(1);
 
 		for (float theta = 0.0f; theta < (2.0f * nml::PI); theta += thetaStep) {
 			RendererResourceManager::Mesh::Vertex vertex;
