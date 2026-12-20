@@ -55,6 +55,16 @@ namespace NtshEngn {
 		X, // Letter X
 		Y, // Letter Y
 		Z, // Letter Z
+		Num0, // 0
+		Num1, // 0
+		Num2, // 0
+		Num3, // 0
+		Num4, // 0
+		Num5, // 0
+		Num6, // 0
+		Num7, // 0
+		Num8, // 0
+		Num9, // 0
 		Space, // Spacebar
 		Shift, // Shift
 		LeftCtrl, // Left Control
@@ -65,22 +75,22 @@ namespace NtshEngn {
 		Backspace, // Backspace
 		Return, // Return
 		Enter, // Enter
-		Num0, // Numpad 0
-		Num1, // Numpad 1
-		Num2, // Numpad 2
-		Num3, // Numpad 3
-		Num4, // Numpad 4
-		Num5, // Numpad 5
-		Num6, // Numpad 6
-		Num7, // Numpad 7
-		Num8, // Numpad 8
-		Num9, // Numpad 9
-		NumDot, // Numpad .
-		NumPlus, // Numpad +
-		NumMinus, // Numpad -
-		NumTimes, // Numpad *
-		NumDivision, // Numpad /
-		NumEnter, // Numpad Enter
+		Numpad0, // Numpad 0
+		Numpad1, // Numpad 1
+		Numpad2, // Numpad 2
+		Numpad3, // Numpad 3
+		Numpad4, // Numpad 4
+		Numpad5, // Numpad 5
+		Numpad6, // Numpad 6
+		Numpad7, // Numpad 7
+		Numpad8, // Numpad 8
+		Numpad9, // Numpad 9
+		NumpadDot, // Numpad .
+		NumpadPlus, // Numpad +
+		NumpadMinus, // Numpad -
+		NumpadTimes, // Numpad *
+		NumpadDivision, // Numpad /
+		NumpadEnter, // Numpad Enter
 		Left, // Left Arrow
 		Right, // Right Arrow
 		Up, // Up Arrow

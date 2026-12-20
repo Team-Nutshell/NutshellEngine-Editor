@@ -78,6 +78,11 @@ namespace NtshEngn {
 		// Sets the icon of the window with identifier windowID
 		virtual void setWindowIcon(WindowID windowID, const Image& image) = 0;
 
+		// Sets the clipboard with a string
+		virtual void setClipboardString(const std::string& string) = 0;
+		// Returns the string contained in the clipboard
+		virtual std::string getClipboardString() = 0;
+
 		// Returns the state of the keyboard key. None if the input is neutral, Pressed the first frame it is being pressed, Held from the second frame it is pressed, Released the frame it is being released
 		virtual InputState getKeyState(WindowID windowID, InputKeyboardKey key) = 0;
 		// Returns the state of the mouse button. None if the input is neutral, Pressed the first frame it is being pressed, Held from the second frame it is pressed, Released the frame it is being released

@@ -795,6 +795,22 @@ namespace NtshEngn {
 			windowModule->setWindowIcon(windowID, image);
 		}
 
+		void setClipboardString(const std::string& string) {
+			if (!windowModule) {
+				return;
+			}
+
+			windowModule->setClipboardString(string);
+		}
+
+		std::string getClipboardString() {
+			if (!windowModule) {
+				return "";
+			}
+
+			return windowModule->getClipboardString();
+		}
+
 		int getMonitorWidth() {
 			if (!windowModule) {
 				return 0 ;
