@@ -56,15 +56,15 @@ namespace NtshEngn {
 		Y, // Letter Y
 		Z, // Letter Z
 		Num0, // 0
-		Num1, // 0
-		Num2, // 0
-		Num3, // 0
-		Num4, // 0
-		Num5, // 0
-		Num6, // 0
-		Num7, // 0
-		Num8, // 0
-		Num9, // 0
+		Num1, // 1
+		Num2, // 2
+		Num3, // 3
+		Num4, // 4
+		Num5, // 5
+		Num6, // 6
+		Num7, // 7
+		Num8, // 8
+		Num9, // 9
 		Space, // Spacebar
 		Shift, // Shift
 		LeftCtrl, // Left Control
