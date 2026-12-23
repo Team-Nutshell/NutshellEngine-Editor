@@ -125,7 +125,7 @@ void BuildBar::launchBuild() {
 	}
 	std::thread buildThread([this]() {
 		emit m_globalInfo.signalEmitter.startBuildAndRunSignal();
-		if (build()) {
+		if (build(false)) {
 			run();
 		}
 		emit m_globalInfo.signalEmitter.endBuildAndRunSignal();
@@ -148,7 +148,7 @@ void BuildBar::launchExport() {
 
 		std::thread buildThread([this, exportDirectory]() {
 			emit m_globalInfo.signalEmitter.startExportSignal();
-			if (build()) {
+			if (build(true)) {
 				exportApplication(exportDirectory);
 			}
 			emit m_globalInfo.signalEmitter.endExportSignal();
@@ -157,7 +157,7 @@ void BuildBar::launchExport() {
 	}
 }
 
-bool BuildBar::build() {
+bool BuildBar::build(bool toExport) {
 	generateScriptManager();
 
 	const std::string buildSelected = buildTypeComboBox->comboBox->currentText().toStdString();
@@ -169,44 +169,51 @@ bool BuildBar::build() {
 	m_globalInfo.logger.addLog(LogLevel::Info, m_globalInfo.localization.getString("log_build_launching_build", { buildSelected }));
 
 	if (platform == "Steam") {
-		if (m_globalInfo.steamAppID == 0) {
-			m_globalInfo.logger.addLog(LogLevel::Error, m_globalInfo.localization.getString("log_build_missing_steam_appid", { m_globalInfo.localization.getString("header_project"), m_globalInfo.localization.getString("header_project_open_project_settings") }));
+		if (!toExport) {
+			if (m_globalInfo.steamAppID == 0) {
+				m_globalInfo.logger.addLog(LogLevel::Error, m_globalInfo.localization.getString("log_build_missing_steam_appid", { m_globalInfo.localization.getString("header_project"), m_globalInfo.localization.getString("header_project_open_project_settings") }));
 
-			return false;
+				return false;
+			}
 		}
 	}
 
-	if (!std::filesystem::exists(m_globalInfo.projectDirectory + "/editor_build")) {
-		std::filesystem::create_directory(m_globalInfo.projectDirectory + "/editor_build");
+	std::string buildDirectory = "editor_build";
+	if (toExport) {
+		buildDirectory += "_export";
+	}
+
+	if (!std::filesystem::exists(m_globalInfo.projectDirectory + "/" + buildDirectory)) {
+		std::filesystem::create_directory(m_globalInfo.projectDirectory + "/" + buildDirectory);
 	}
 
 	// Clear platform assets
-	if (std::filesystem::exists(m_globalInfo.projectDirectory + "/editor_build/" + buildType + "/steam_appid.txt")) {
-		std::filesystem::remove(m_globalInfo.projectDirectory + "/editor_build/" + buildType + "/steam_appid.txt");
+	if (std::filesystem::exists(m_globalInfo.projectDirectory + "/" + buildDirectory + "/" + buildType + "/steam_appid.txt")) {
+		std::filesystem::remove(m_globalInfo.projectDirectory + "/" + buildDirectory + "/" + buildType + "/steam_appid.txt");
 	}
 
 	// Clear assets directory
-	if (std::filesystem::exists(m_globalInfo.projectDirectory + "/editor_build/" + buildType + "/assets")) {
-		std::filesystem::remove_all(m_globalInfo.projectDirectory + "/editor_build/" + buildType + "/assets");
+	if (std::filesystem::exists(m_globalInfo.projectDirectory + "/" + buildDirectory + "/" + buildType + "/assets")) {
+		std::filesystem::remove_all(m_globalInfo.projectDirectory + "/" + buildDirectory + "/" + buildType + "/assets");
 	}
 
 	// Clear modules directory
-	if (std::filesystem::exists(m_globalInfo.projectDirectory + "/editor_build/" + buildType + "/modules")) {
-		std::filesystem::remove_all(m_globalInfo.projectDirectory + "/editor_build/" + buildType + "/modules");
+	if (std::filesystem::exists(m_globalInfo.projectDirectory + "/" + buildDirectory + "/" + buildType + "/modules")) {
+		std::filesystem::remove_all(m_globalInfo.projectDirectory + "/" + buildDirectory + "/" + buildType + "/modules");
 	}
 
 	// Copy runtime
-	std::filesystem::copy("assets/runtime/" + buildType, m_globalInfo.projectDirectory + "/editor_build/" + buildType, std::filesystem::copy_options::overwrite_existing | std::filesystem::copy_options::recursive);
+	std::filesystem::copy("assets/runtime/" + buildType, m_globalInfo.projectDirectory + "/" + buildDirectory + "/" + buildType, std::filesystem::copy_options::overwrite_existing | std::filesystem::copy_options::recursive);
 
 	// Set current path
 	const std::string previousCurrentPath = std::filesystem::current_path().string();
-	std::filesystem::current_path(m_globalInfo.projectDirectory + "/editor_build");
+	std::filesystem::current_path(m_globalInfo.projectDirectory + "/" + buildDirectory);
 
 	bool buildSuccess = true;
 #if defined(NTSHENGN_OS_WINDOWS)
 	// Clear platform assets
-	if (std::filesystem::exists(m_globalInfo.projectDirectory + "/editor_build/" + buildType + "/steam_api64.dll")) {
-		std::filesystem::remove(m_globalInfo.projectDirectory + "/editor_build/" + buildType + "/steam_api64.dll");
+	if (std::filesystem::exists(m_globalInfo.projectDirectory + "/" + buildDirectory + "/" + buildType + "/steam_api64.dll")) {
+		std::filesystem::remove(m_globalInfo.projectDirectory + "/" + buildDirectory + "/" + buildType + "/steam_api64.dll");
 	}
 
 	HANDLE pipeRead = NULL;
@@ -226,6 +233,7 @@ bool BuildBar::build() {
 	STARTUPINFOA startupInfo;
 	ZeroMemory(&startupInfo, sizeof(STARTUPINFO));
 	startupInfo.cb = sizeof(STARTUPINFO);
+	startupInfo.hStdOutput = pipeWrite;
 	startupInfo.hStdOutput = pipeWrite;
 	startupInfo.hStdError = pipeWrite;
 	startupInfo.dwFlags |= STARTF_USESTDHANDLES | STARTF_USESHOWWINDOW;
@@ -341,10 +349,12 @@ bool BuildBar::build() {
 		CloseHandle(pipeRead);
 
 		if (platform == "Steam") {
-			std::filesystem::copy("assets/runtime/platforms/Steam/steam_api64.dll", m_globalInfo.projectDirectory + "/editor_build/" + buildType);
-			std::filesystem::copy("assets/runtime/platforms/Steam/" + buildType + "/modules/NutshellEngine-PlatformModule-Steam.dll", m_globalInfo.projectDirectory + "/editor_build/" + buildType + "/modules");
-			std::ofstream steamAppIdTxt(m_globalInfo.projectDirectory + "/editor_build/" + buildType + "/steam_appid.txt");
-			steamAppIdTxt << m_globalInfo.steamAppID;
+			std::filesystem::copy("assets/runtime/platforms/Steam/steam_api64.dll", m_globalInfo.projectDirectory + "/" + buildDirectory + "/" + buildType);
+			std::filesystem::copy("assets/runtime/platforms/Steam/" + buildType + "/modules/NutshellEngine-PlatformModule-Steam.dll", m_globalInfo.projectDirectory + "/" + buildDirectory + "/" + buildType + "/modules");
+			if (!toExport) {
+				std::ofstream steamAppIdTxt(m_globalInfo.projectDirectory + "/" + buildDirectory + "/" + buildType + "/steam_appid.txt");
+				steamAppIdTxt << m_globalInfo.steamAppID;
+			}
 		}
 	}
 #elif defined(NTSHENGN_OS_LINUX) || defined(NTSHENGN_OS_FREEBSD)
@@ -353,13 +363,13 @@ bool BuildBar::build() {
 	}
 
 	// Clear platform assets
-	if (std::filesystem::exists(m_globalInfo.projectDirectory + "/editor_build/" + buildType + "/libsteam_api.so")) {
-		std::filesystem::remove(m_globalInfo.projectDirectory + "/editor_build/" + buildType + "/libsteam_api.so");
+	if (std::filesystem::exists(m_globalInfo.projectDirectory + "/" + buildDirectory + "/" + buildType + "/libsteam_api.so")) {
+		std::filesystem::remove(m_globalInfo.projectDirectory + "/" + buildDirectory + "/" + buildType + "/libsteam_api.so");
 	}
 
 	// Clear temporary assets directory
-	if (std::filesystem::exists(m_globalInfo.projectDirectory + "/editor_build/assets")) {
-		std::filesystem::remove_all(m_globalInfo.projectDirectory + "/editor_build/assets");
+	if (std::filesystem::exists(m_globalInfo.projectDirectory + "/" + buildDirectory + "/assets")) {
+		std::filesystem::remove_all(m_globalInfo.projectDirectory + "/" + buildDirectory + "/assets");
 	}
 
 	// CMake
@@ -429,17 +439,19 @@ bool BuildBar::build() {
 	}
 
 	std::string scriptsLibrary = "libNutshellEngine-Scripts.so";
-	std::filesystem::copy(m_globalInfo.projectDirectory + "/editor_build/" + scriptsLibrary, m_globalInfo.projectDirectory + "/editor_build/" + buildType, std::filesystem::copy_options::overwrite_existing);
+	std::filesystem::copy(m_globalInfo.projectDirectory + "/" + buildDirectory + "/" + scriptsLibrary, m_globalInfo.projectDirectory + "/" + buildDirectory + "/" + buildType, std::filesystem::copy_options::overwrite_existing);
 	std::string buildAssetsDirectory = buildType + "/assets";
-	if (!std::filesystem::exists(m_globalInfo.projectDirectory + "/editor_build/" + buildAssetsDirectory)) {
-		std::filesystem::create_directory(m_globalInfo.projectDirectory + "/editor_build/" + buildAssetsDirectory);
+	if (!std::filesystem::exists(m_globalInfo.projectDirectory + "/" + buildDirectory + "/" + buildAssetsDirectory)) {
+		std::filesystem::create_directory(m_globalInfo.projectDirectory + "/" + buildDirectory + "/" + buildAssetsDirectory);
 	}
-	std::filesystem::copy(m_globalInfo.projectDirectory + "/editor_build/assets", m_globalInfo.projectDirectory + "/editor_build/" + buildAssetsDirectory, std::filesystem::copy_options::overwrite_existing | std::filesystem::copy_options::recursive);
+	std::filesystem::copy(m_globalInfo.projectDirectory + "/" + buildDirectory + "/assets", m_globalInfo.projectDirectory + "/" + buildDirectory + "/" + buildAssetsDirectory, std::filesystem::copy_options::overwrite_existing | std::filesystem::copy_options::recursive);
 	if (platform == "Steam") {
-		std::filesystem::copy("assets/runtime/platforms/Steam/libsteam_api.so", m_globalInfo.projectDirectory + "/editor_build/" + buildType);
-		std::filesystem::copy("assets/runtime/platforms/Steam/" + buildType + "/modules/libNutshellEngine-PlatformModule-Steam.so", m_globalInfo.projectDirectory + "/editor_build/" + buildType + "/modules");
-		std::ofstream steamAppIdTxt(m_globalInfo.projectDirectory + "/editor_build/" + buildType + "/steam_appid.txt");
-		steamAppIdTxt << m_globalInfo.steamAppID;
+		std::filesystem::copy("assets/runtime/platforms/Steam/libsteam_api.so", m_globalInfo.projectDirectory + "/" + buildDirectory + "/" + buildType);
+		std::filesystem::copy("assets/runtime/platforms/Steam/" + buildType + "/modules/libNutshellEngine-PlatformModule-Steam.so", m_globalInfo.projectDirectory + "/" + buildDirectory + "/" + buildType + "/modules");
+		if (!toExport) {
+			std::ofstream steamAppIdTxt(m_globalInfo.projectDirectory + "/" + buildDirectory + "/" + buildType + "/steam_appid.txt");
+			steamAppIdTxt << m_globalInfo.steamAppID;
+		}
 	}
 
 	// Reset current path
@@ -605,28 +617,24 @@ void BuildBar::exportApplication(const std::string& exportDirectory) {
 	}
 	m_globalInfo.logger.addLog(LogLevel::Info, m_globalInfo.localization.getString("log_export_launching_export"));
 
-	if (!std::filesystem::exists(m_globalInfo.projectDirectory + "/editor_build")) {
-		std::filesystem::create_directory(m_globalInfo.projectDirectory + "/editor_build");
+	if (!std::filesystem::exists(m_globalInfo.projectDirectory + "/editor_build_export")) {
+		std::filesystem::create_directory(m_globalInfo.projectDirectory + "/editor_build_export");
 		m_globalInfo.logger.addLog(LogLevel::Error, m_globalInfo.localization.getString("log_export_no_build_to_export"));
 
 		return;
-	}
-
-	if (!std::filesystem::exists(m_globalInfo.projectDirectory + "/editor_build/export_tmp")) {
-		std::filesystem::create_directory(m_globalInfo.projectDirectory + "/editor_build/export_tmp");
 	}
 
 	std::string projectNameNoSpace = m_globalInfo.projectName;
 	std::replace(projectNameNoSpace.begin(), projectNameNoSpace.end(), ' ', '_');
 
 	// Copy to another directory
-	const std::string tmpExportDirectory = m_globalInfo.projectDirectory + "/editor_build/export_tmp/" + projectNameNoSpace;
+	const std::string tmpExportDirectory = m_globalInfo.projectDirectory + "/editor_build_export/" + projectNameNoSpace;
 	std::filesystem::create_directory(tmpExportDirectory);
-	std::filesystem::copy(m_globalInfo.projectDirectory + "/editor_build/" + buildType, tmpExportDirectory, std::filesystem::copy_options::overwrite_existing | std::filesystem::copy_options::recursive);
+	std::filesystem::copy(m_globalInfo.projectDirectory + "/editor_build_export/" + buildType, tmpExportDirectory, std::filesystem::copy_options::overwrite_existing | std::filesystem::copy_options::recursive);
 
 	// Set current path
 	const std::string previousCurrentPath = std::filesystem::current_path().string();
-	std::filesystem::current_path(m_globalInfo.projectDirectory + "/editor_build");
+	std::filesystem::current_path(m_globalInfo.projectDirectory + "/editor_build_export");
 
 	// Icon path
 	std::string icoPath = tmpExportDirectory + "/assets/icon.ico";
@@ -704,7 +712,7 @@ void BuildBar::exportApplication(const std::string& exportDirectory) {
 	PROCESS_INFORMATION processInformation;
 	ZeroMemory(&processInformation, sizeof(PROCESS_INFORMATION));
 
-	const std::string exportCommand = "powershell Compress-Archive -Path export_tmp/" + projectNameNoSpace + " -DestinationPath " + exportedFullPath + " -Force";
+	const std::string exportCommand = "powershell Compress-Archive -Path ./" + projectNameNoSpace + " -DestinationPath " + exportedFullPath + " -Force";
 	m_globalInfo.logger.addLog(LogLevel::Info, m_globalInfo.localization.getString("log_export_launching_export_command", { exportCommand }));
 	if (CreateProcessA(NULL, const_cast<char*>(exportCommand.c_str()), NULL, NULL, TRUE, CREATE_NEW_CONSOLE, NULL, NULL, &startupInfo, &processInformation)) {
 		CloseHandle(pipeWrite);
@@ -756,7 +764,7 @@ void BuildBar::exportApplication(const std::string& exportDirectory) {
 	const std::string exportedFileName = projectNameNoSpace + "_" + buildPath + ".tar.gz";
 	const std::string exportedFullPath = exportDirectory + "/" + exportedFileName;
 
-	std::filesystem::current_path(m_globalInfo.projectDirectory + "/editor_build/export_tmp");
+	std::filesystem::current_path(m_globalInfo.projectDirectory + "/editor_build_export");
 
 	// Rename executable
 	std::filesystem::rename(tmpExportDirectory + "/NutshellEngine", tmpExportDirectory + "/" + projectNameNoSpace);
@@ -795,7 +803,7 @@ void BuildBar::exportApplication(const std::string& exportDirectory) {
 #endif
 
 	// Destroy temporary directory
-	std::filesystem::remove_all(tmpExportDirectory);
+	std::filesystem::remove_all(tmpExportDirectory + "/..");
 }
 
 void BuildBar::addLog(std::string log) {

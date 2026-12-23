@@ -22,7 +22,7 @@ public:
 private:
 	void launchExport();
 
-	bool build();
+	bool build(bool toExport);
 	void run();
 	void stopRun();
 	void exportApplication(const std::string& exportDirectory);
