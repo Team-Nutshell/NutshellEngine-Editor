@@ -803,7 +803,7 @@ void BuildBar::exportApplication(const std::string& exportDirectory) {
 #endif
 
 	// Destroy temporary directory
-	std::filesystem::remove_all(tmpExportDirectory + "/..");
+	std::filesystem::remove_all(m_globalInfo.projectDirectory + "/editor_build_export");
 }
 
 void BuildBar::addLog(std::string log) {
